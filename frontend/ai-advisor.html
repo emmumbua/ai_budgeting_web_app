@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Advisor - AI Budgeting System | Faulu Microfinance Bank</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-piggy-bank"></i>
+                    <h1>AI Budgeting</h1>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="budgets.html" class="nav-item">
+                    <i class="fas fa-calculator"></i> Budgets
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+                <a href="ai-advisor.html" class="nav-item active">
+                    <i class="fas fa-robot"></i> AI Advisor
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">
+                        <span id="avatarInitial">U</span>
+                    </div>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div id="userEmail">Loading...</div>
+                    </div>
+                </div>
+                <div class="ai-actions">
+                    <button class="btn btn-secondary" onclick="clearChatHistory()">
+                        <i class="fas fa-trash"></i> Clear History
+                    </button>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Advisor Content -->
+            <div class="ai-advisor-container">
+                <!-- Chat Container -->
+                <div class="card chat-container">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-robot"></i> AI Financial Advisor
+                        </h2>
+                        <div class="chat-status">
+                            <span class="status-indicator online"></span>
+                            <span>Online</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Messages -->
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message">
+                            <div class="ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <h3>Welcome to your AI Financial Advisor!</h3>
+                                <p>I'm here to help you manage your finances better. You can ask me about:</p>
+                                <ul>
+                                    <li>Your spending patterns and financial summary</li>
+                                    <li>Where you're spending the most money</li>
+                                    <li>Savings recommendations and budget advice</li>
+                                    <li>How to improve your financial habits</li>
+                                </ul>
+                                <p>Try asking: "How am I doing this month?" or "Where am I spending the most?"</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                        <div class="ai-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="typing-content">
+                            <div class="typing-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <span>AI is thinking...</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="chat-input-container">
+                        <div class="quick-questions">
+                            <button class="quick-question" onclick="askQuestion('How am I doing this month?')">
+                                How am I doing this month?
+                            </button>
+                            <button class="quick-question" onclick="askQuestion('Where am I spending the most?')">
+                                Where am I spending the most?
+                            </button>
+                            <button class="quick-question" onclick="askQuestion('Can I afford to save more?')">
+                                Can I afford to save more?
+                            </button>
+                            <button class="quick-question" onclick="askQuestion('Budget recommendations')">
+                                Budget recommendations
+                            </button>
+                        </div>
+                        <form id="chatForm" class="chat-form">
+                            <div class="input-group">
+                                <input type="text" id="messageInput" placeholder="Ask me anything about your finances..." autocomplete="off">
+                                <button type="submit" class="send-button" id="sendButton">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Financial Analysis Panel -->
+                <div class="analysis-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-chart-line"></i> Your Financial Analysis
+                            </h3>
+                            <button class="btn btn-secondary btn-sm" onclick="refreshAnalysis()">
+                                <i class="fas fa-sync"></i> Refresh
+                            </button>
+                        </div>
+                        <div id="analysisContent">
+                            <!-- Analysis will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Spending Insights -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-lightbulb"></i> Key Insights
+                            </h3>
+                        </div>
+                        <div id="insightsContent">
+                            <!-- Insights will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script src="../assets/js/auth-new.js"></script>
+    <script>
+        // AI Advisor functionality
+        let isTyping = false;
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is authenticated
+            try {
+                const response = await fetch('../backend/api/auth.php?action=check');
+                const result = await response.json();
+                
+                if (!result.success || !result.authenticated) {
+                    // User not authenticated, redirect to login
+                    window.location.href = 'login.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            await loadUserDisplay();
+            await loadChatHistory();
+            await loadFinancialAnalysis();
+            await loadInsights();
+            
+            // Focus on input
+            document.getElementById('messageInput').focus();
+        });
+
+        async function loadUserDisplay() {
+            try {
+                const response = await fetch('../backend/api/user.php?action=profile');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('userName').textContent = user.full_name;
+                    document.getElementById('userEmail').textContent = user.email;
+                    document.getElementById('avatarInitial').textContent = user.full_name.charAt(0).toUpperCase();
+                }
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+            }
+        }
+
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('../backend/api/ai.php?action=history&limit=10');
+                const result = await response.json();
+                
+                if (result.success && result.history.length > 0) {
+                    displayChatHistory(result.history);
+                }
+            } catch (error) {
+                console.error('Failed to load chat history:', error);
+            }
+        }
+
+        function displayChatHistory(history) {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Remove welcome message if there's history
+            const welcomeMessage = messagesContainer.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+            
+            history.forEach(item => {
+                addMessageToChat(item.user_message, 'user', item.created_at);
+                addMessageToChat(item.ai_response, 'ai', item.created_at);
+            });
+            
+            scrollToBottom();
+        }
+
+        async function loadFinancialAnalysis() {
+            showLoading();
+            
+            try {
+                const response = await fetch('../backend/api/ai.php?action=analysis');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayFinancialAnalysis(result.analysis);
+                }
+            } catch (error) {
+                console.error('Failed to load financial analysis:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayFinancialAnalysis(analysis) {
+            const container = document.getElementById('analysisContent');
+            
+            const netSavings = analysis.total_income - analysis.total_expenses;
+            const savingsRate = analysis.total_income > 0 ? (netSavings / analysis.total_income) * 100 : 0;
+            
+            container.innerHTML = `
+                <div class="analysis-summary">
+                    <div class="summary-item">
+                        <label>Total Income</label>
+                        <span class="value positive">KES ${formatNumber(analysis.total_income)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <label>Total Expenses</label>
+                        <span class="value negative">KES ${formatNumber(analysis.total_expenses)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <label>Net Savings</label>
+                        <span class="value ${netSavings >= 0 ? 'positive' : 'negative'}">
+                            KES ${formatNumber(netSavings)}
+                        </span>
+                    </div>
+                    <div class="summary-item">
+                        <label>Savings Rate</label>
+                        <span class="value ${savingsRate >= 20 ? 'positive' : savingsRate >= 10 ? 'neutral' : 'negative'}">
+                            ${savingsRate.toFixed(1)}%
+                        </span>
+                    </div>
+                </div>
+                
+                ${Object.keys(analysis.top_expense_categories).length > 0 ? `
+                    <div class="top-categories">
+                        <h4>Top Expense Categories</h4>
+                        ${Object.entries(analysis.top_expense_categories).slice(0, 3).map(([category, amount]) => `
+                            <div class="category-item">
+                                <span class="category-name">${category}</span>
+                                <span class="category-amount">KES ${formatNumber(amount)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        async function loadInsights() {
+            try {
+                const response = await fetch('../backend/api/ai.php?action=insights');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayInsights(result.insights);
+                }
+            } catch (error) {
+                console.error('Failed to load insights:', error);
+            }
+        }
+
+        function displayInsights(insights) {
+            const container = document.getElementById('insightsContent');
+            
+            if (insights.length === 0) {
+                container.innerHTML = '<p class="text-muted">No insights available yet. Start tracking your finances to get personalized insights.</p>';
+                return;
+            }
+            
+            container.innerHTML = insights.map(insight => `
+                <div class="insight-item ${insight.type}">
+                    <div class="insight-icon">
+                        <i class="fas fa-${insight.icon}"></i>
+                    </div>
+                    <div class="insight-content">
+                        <h4>${insight.title}</h4>
+                        <p>${insight.message}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Chat functionality
+        document.getElementById('chatForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || isTyping) return;
+            
+            // Add user message to chat
+            addMessageToChat(message, 'user');
+            messageInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                const response = await fetch('../backend/api/ai.php?action=chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const result = await response.json();
+                
+                hideTypingIndicator();
+                
+                if (result.success) {
+                    addMessageToChat(result.response, 'ai', result.timestamp);
+                } else {
+                    addMessageToChat('Sorry, I encountered an error. Please try again.', 'ai');
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                addMessageToChat('Sorry, I\'m having trouble connecting. Please try again later.', 'ai');
+            }
+        });
+
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }
+
+        function addMessageToChat(message, sender, timestamp = null) {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Remove welcome message on first user message
+            const welcomeMessage = messagesContainer.querySelector('.welcome-message');
+            if (welcomeMessage && sender === 'user') {
+                welcomeMessage.remove();
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        <p>${escapeHtml(message)}</p>
+                        <span class="message-time">${timestamp ? formatTime(timestamp) : 'Just now'}</span>
+                    </div>
+                    <div class="user-avatar">
+                        <span id="avatarInitial">${document.getElementById('avatarInitial').textContent}</span>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="ai-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <p>${escapeHtml(message)}</p>
+                        <span class="message-time">${timestamp ? formatTime(timestamp) : 'Just now'}</span>
+                    </div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            isTyping = true;
+            document.getElementById('typingIndicator').style.display = 'flex';
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            isTyping = false;
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        async function clearChatHistory() {
+            if (!confirm('Are you sure you want to clear all chat history? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('../backend/api/ai.php?action=clear', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Clear chat display
+                    const messagesContainer = document.getElementById('chatMessages');
+                    messagesContainer.innerHTML = `
+                        <div class="welcome-message">
+                            <div class="ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <h3>Chat history cleared!</h3>
+                                <p>Feel free to ask me anything about your finances.</p>
+                            </div>
+                        </div>
+                    `;
+                    showSuccess('Chat history cleared successfully');
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                showError('Failed to clear chat history');
+            }
+        }
+
+        async function refreshAnalysis() {
+            await loadFinancialAnalysis();
+            await loadInsights();
+        }
+
+        function formatNumber(num) {
+            return parseFloat(num || 0).toFixed(2);
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Add mobile menu button if needed
+        if (window.innerWidth <= 768) {
+            const menuButton = document.createElement('button');
+            menuButton.className = 'btn btn-primary mobile-menu-btn';
+            menuButton.innerHTML = '<i class="fas fa-bars"></i>';
+            menuButton.onclick = toggleSidebar;
+            document.querySelector('.top-bar').insertBefore(menuButton, document.querySelector('.user-info'));
+        }
+    </script>
+
+    <style>
+        .ai-advisor-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 120px);
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2ecc71;
+        }
+        
+        .status-indicator.online {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 15px;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.ai .message-content {
+            background: white;
+            border: 1px solid #ecf0f1;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .ai-avatar,
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .ai-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .user-avatar {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .welcome-message .ai-avatar {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            margin: 0 auto 20px;
+        }
+        
+        .welcome-message h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-message p {
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-message ul {
+            text-align: left;
+            color: #7f8c8d;
+            margin: 20px 0;
+        }
+        
+        .welcome-message li {
+            margin-bottom: 8px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 0 20px 20px;
+            background: #f8f9fa;
+        }
+        
+        .typing-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ecf0f1;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #bdc3c7;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #ecf0f1;
+        }
+        
+        .quick-questions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-question {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-question:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+        
+        .chat-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex: 1;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 25px;
+            overflow: hidden;
+        }
+        
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 20px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .send-button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+            background: linear-gradient(135deg, #2980b9, #21618c);
+        }
+        
+        .analysis-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .analysis-summary {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .summary-item label {
+            font-weight: 500;
+            color: #34495e;
+        }
+        
+        .summary-item .value {
+            font-weight: 600;
+        }
+        
+        .value.positive {
+            color: #2ecc71;
+        }
+        
+        .value.negative {
+            color: #e74c3c;
+        }
+        
+        .value.neutral {
+            color: #f39c12;
+        }
+        
+        .top-categories h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .category-item:last-child {
+            border-bottom: none;
+        }
+        
+        .category-name {
+            color: #34495e;
+        }
+        
+        .category-amount {
+            font-weight: 500;
+            color: #7f8c8d;
+        }
+        
+        .insight-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .insight-item.success {
+            background: rgba(46, 204, 113, 0.1);
+            border-left: 3px solid #2ecc71;
+        }
+        
+        .insight-item.warning {
+            background: rgba(243, 156, 18, 0.1);
+            border-left: 3px solid #f39c12;
+        }
+        
+        .insight-item.info {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 3px solid #3498db;
+        }
+        
+        .insight-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .insight-item.success .insight-icon {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .insight-item.warning .insight-icon {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .insight-item.info .insight-icon {
+            background: #3498db;
+            color: white;
+        }
+        
+        .insight-content h4 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .insight-content p {
+            margin: 0;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .text-muted {
+            color: #7f8c8d;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        @media (max-width: 1024px) {
+            .ai-advisor-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .chat-container {
+                height: 600px;
+            }
+            
+            .quick-questions {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .quick-questions {
+                flex-direction: column;
+            }
+            
+            .quick-question {
+                text-align: center;
+            }
+        }
+    </style>
+</body>
+</html>

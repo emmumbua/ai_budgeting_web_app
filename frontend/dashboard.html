@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Budgeting System | Faulu Microfinance Bank</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-piggy-bank"></i>
+                    <h1>AI Budgeting</h1>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="budgets.html" class="nav-item">
+                    <i class="fas fa-calculator"></i> Budgets
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+                <a href="ai-advisor.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Advisor
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">
+                        <span id="avatarInitial">U</span>
+                    </div>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div id="userEmail">Loading...</div>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showAddTransactionModal()">
+                        <i class="fas fa-plus"></i> Quick Transaction
+                    </button>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card balance">
+                        <div class="stat-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-value" id="walletBalance">KES 0.00</div>
+                        <div class="stat-label">Current Balance</div>
+                        <div class="stat-change" id="balanceChange">
+                            <i class="fas fa-arrow-up"></i> +0% today
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card income">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-value" id="totalIncome">KES 0.00</div>
+                        <div class="stat-label">Total Income</div>
+                        <div class="stat-change" id="incomeChange">
+                            <i class="fas fa-arrow-up"></i> +0% this month
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card expense">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-value" id="totalExpenses">KES 0.00</div>
+                        <div class="stat-label">Total Expenses</div>
+                        <div class="stat-change" id="expenseChange">
+                            <i class="fas fa-arrow-down"></i> +0% this month
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card savings">
+                        <div class="stat-icon">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="stat-value" id="netSavings">KES 0.00</div>
+                        <div class="stat-label">Net Savings</div>
+                        <div class="stat-change" id="savingsChange">
+                            <i class="fas fa-arrow-up"></i> +0% this month
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Recent Activity -->
+                <div class="dashboard-grid">
+                    <!-- Income vs Expenses Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Income vs Expenses</h3>
+                            <select id="chartPeriod" onchange="updateCharts()">
+                                <option value="week">This Week</option>
+                                <option value="month" selected>This Month</option>
+                                <option value="year">This Year</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="incomeExpenseChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Category Spending Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Category Spending</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Active Budgets -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Active Budgets</h3>
+                            <a href="budgets.html" class="link">View All</a>
+                        </div>
+                        <div id="activeBudgetsList">
+                            <!-- Budgets will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Transactions</h3>
+                            <a href="transactions.html" class="link">View All</a>
+                        </div>
+                        <div id="recentTransactionsList">
+                            <!-- Transactions will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="card ai-insights">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-robot"></i> AI Financial Insights
+                        </h3>
+                        <button class="btn btn-secondary btn-sm" onclick="refreshAIInsights()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="aiInsightsContent">
+                        <!-- AI insights will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Quick Transaction Modal -->
+    <div class="modal" id="quickTransactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>Quick Transaction</h3>
+            </div>
+            <div class="modal-body">
+                <form id="quickTransactionForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quickType">
+                                <i class="fas fa-tag"></i> Type
+                            </label>
+                            <select id="quickType" name="quickType" required>
+                                <option value="">Select Type</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quickAmount">
+                                <i class="fas fa-money-bill"></i> Amount (KES)
+                            </label>
+                            <input type="number" id="quickAmount" name="quickAmount" 
+                                   step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quickCategory">
+                            <i class="fas fa-list"></i> Category
+                        </label>
+                        <select id="quickCategory" name="quickCategory" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quickDescription">
+                            <i class="fas fa-comment"></i> Description
+                        </label>
+                        <input type="text" id="quickDescription" name="quickDescription" 
+                               placeholder="Enter description">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Add Transaction
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeQuickTransactionModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script src="../assets/js/auth-new.js"></script>
+    <script>
+        // Dashboard functionality
+        let incomeExpenseChart = null;
+        let categoryChart = null;
+        let updateInterval = null;
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is authenticated
+            try {
+                const response = await fetch('../backend/api/auth.php?action=check');
+                const result = await response.json();
+                
+                if (!result.success || !result.authenticated) {
+                    // User not authenticated, redirect to login
+                    window.location.href = 'login.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            await loadUserDisplay();
+            await loadDashboardData();
+            await loadCategories();
+            startRealTimeUpdates();
+        });
+
+        async function loadUserDisplay() {
+            try {
+                const response = await fetch('../backend/api/user.php?action=profile');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('userName').textContent = user.full_name;
+                    document.getElementById('userEmail').textContent = user.email;
+                    document.getElementById('avatarInitial').textContent = user.full_name.charAt(0).toUpperCase();
+                }
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+            }
+        }
+
+        async function loadDashboardData() {
+            showLoading();
+            
+            try {
+                await Promise.all([
+                    loadWalletBalance(),
+                    loadTransactionSummary(),
+                    loadActiveBudgets(),
+                    loadRecentTransactions(),
+                    loadCategorySpending(),
+                    loadAIInsights()
+                ]);
+                
+                updateCharts();
+            } catch (error) {
+                showError('Failed to load dashboard data');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadWalletBalance() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=wallet');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const wallet = result.wallet;
+                    document.getElementById('walletBalance').textContent = `KES ${formatNumber(wallet.balance)}`;
+                }
+            } catch (error) {
+                console.error('Failed to load wallet balance:', error);
+            }
+        }
+
+        async function loadTransactionSummary() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=summary');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const summary = result.summary;
+                    document.getElementById('totalIncome').textContent = `KES ${formatNumber(summary.total_income)}`;
+                    document.getElementById('totalExpenses').textContent = `KES ${formatNumber(summary.total_expenses)}`;
+                    document.getElementById('netSavings').textContent = `KES ${formatNumber(summary.net_savings)}`;
+                    
+                    // Update change indicators (simplified)
+                    updateChangeIndicators(summary);
+                }
+            } catch (error) {
+                console.error('Failed to load transaction summary:', error);
+            }
+        }
+
+        function updateChangeIndicators(summary) {
+            // Simplified change indicators - in real app, would compare with previous period
+            const balanceChange = document.getElementById('balanceChange');
+            const incomeChange = document.getElementById('incomeChange');
+            const expenseChange = document.getElementById('expenseChange');
+            const savingsChange = document.getElementById('savingsChange');
+            
+            if (summary.net_savings > 0) {
+                balanceChange.innerHTML = '<i class="fas fa-arrow-up"></i> Positive cash flow';
+                balanceChange.className = 'stat-change positive';
+            } else {
+                balanceChange.innerHTML = '<i class="fas fa-arrow-down"></i> Negative cash flow';
+                balanceChange.className = 'stat-change negative';
+            }
+        }
+
+        async function loadActiveBudgets() {
+            try {
+                const response = await fetch('../backend/api/budget.php?action=active');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayActiveBudgets(result.budgets.slice(0, 3)); // Show only 3
+                }
+            } catch (error) {
+                console.error('Failed to load active budgets:', error);
+            }
+        }
+
+        function displayActiveBudgets(budgets) {
+            const container = document.getElementById('activeBudgetsList');
+            
+            if (budgets.length === 0) {
+                container.innerHTML = '<p class="text-muted">No active budgets</p>';
+                return;
+            }
+            
+            container.innerHTML = budgets.map(budget => {
+                const progressPercentage = budget.total_allocated > 0 ? 
+                    (budget.total_spent / budget.total_allocated) * 100 : 0;
+                const progressClass = progressPercentage < 80 ? 'low' : 
+                                    progressPercentage <= 100 ? 'medium' : 'high';
+                
+                return `
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <span class="budget-name">${budget.name}</span>
+                            <span class="budget-amount">${Math.round(progressPercentage)}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar ${progressClass}" style="width: ${progressPercentage}%"></div>
+                        </div>
+                        <div class="budget-details">
+                            <span>KES ${formatNumber(budget.total_spent)} / KES ${formatNumber(budget.total_allocated)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadRecentTransactions() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=recent&limit=5');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayRecentTransactions(result.transactions);
+                }
+            } catch (error) {
+                console.error('Failed to load recent transactions:', error);
+            }
+        }
+
+        function displayRecentTransactions(transactions) {
+            const container = document.getElementById('recentTransactionsList');
+            
+            if (transactions.length === 0) {
+                container.innerHTML = '<p class="text-muted">No recent transactions</p>';
+                return;
+            }
+            
+            container.innerHTML = transactions.map(transaction => {
+                const typeClass = transaction.type === 'income' ? 'income' : 'expense';
+                const typeIcon = transaction.type === 'income' ? 'arrow-up' : 'arrow-down';
+                const amountPrefix = transaction.type === 'income' ? '+' : '-';
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-category">${transaction.category}</div>
+                            <div class="transaction-description">${transaction.description || 'No description'}</div>
+                        </div>
+                        <div class="transaction-amount ${typeClass}">
+                            ${amountPrefix} KES ${formatNumber(transaction.amount)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadCategorySpending() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=category-spending');
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateCategoryChart(result.spending);
+                }
+            } catch (error) {
+                console.error('Failed to load category spending:', error);
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=categories');
+                const result = await response.json();
+                
+                if (result.success) {
+                    populateCategorySelects(result.categories);
+                }
+            } catch (error) {
+                console.error('Failed to load categories:', error);
+            }
+        }
+
+        function populateCategorySelects(categories) {
+            const quickCategory = document.getElementById('quickCategory');
+            
+            quickCategory.innerHTML = '<option value="">Select Category</option>';
+            categories.forEach(category => {
+                quickCategory.innerHTML += `<option value="${category}">${category}</option>`;
+            });
+        }
+
+        function updateCharts() {
+            updateIncomeExpenseChart();
+            updateCategoryChart();
+        }
+
+        function updateIncomeExpenseChart() {
+            const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
+            
+            if (incomeExpenseChart) {
+                incomeExpenseChart.destroy();
+            }
+            
+            incomeExpenseChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Income',
+                        data: [1200, 1900, 800, 1500, 2000, 1300, 1700],
+                        backgroundColor: 'rgba(46, 204, 113, 0.8)',
+                        borderColor: 'rgba(46, 204, 113, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Expenses',
+                        data: [800, 1200, 600, 1000, 1400, 900, 1100],
+                        backgroundColor: 'rgba(231, 76, 60, 0.8)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'KES ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': KES ' + context.parsed.y.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCategoryChart(spendingData = null) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+            
+            // Use provided data or default sample data
+            const data = spendingData || [
+                { category: 'Food & Groceries', expense: 5000, income: 0 },
+                { category: 'Transportation', expense: 2000, income: 0 },
+                { category: 'Utilities', expense: 1500, income: 0 },
+                { category: 'Entertainment', expense: 1000, income: 0 },
+                { category: 'Shopping', expense: 3000, income: 0 }
+            ];
+            
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(item => item.category),
+                    datasets: [{
+                        data: data.map(item => item.expense),
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(241, 196, 15, 0.8)',
+                            'rgba(231, 76, 60, 0.8)',
+                            'rgba(155, 89, 182, 0.8)'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return label + ': KES ' + value.toLocaleString() + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadAIInsights() {
+            try {
+                const response = await fetch('../backend/api/ai.php?action=insights');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayAIInsights(result.insights);
+                } else {
+                    displayDefaultAIInsights();
+                }
+            } catch (error) {
+                console.error('Failed to load AI insights:', error);
+                displayDefaultAIInsights();
+            }
+        }
+
+        function displayAIInsights(insights) {
+            const container = document.getElementById('aiInsightsContent');
+            
+            container.innerHTML = insights.map(insight => `
+                <div class="insight-item ${insight.type}">
+                    <div class="insight-icon">
+                        <i class="fas fa-${insight.icon}"></i>
+                    </div>
+                    <div class="insight-content">
+                        <h4>${insight.title}</h4>
+                        <p>${insight.message}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayDefaultAIInsights() {
+            const container = document.getElementById('aiInsightsContent');
+            
+            container.innerHTML = `
+                <div class="insight-item info">
+                    <div class="insight-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="insight-content">
+                        <h4>Budget Tip</h4>
+                        <p>Track your expenses regularly to stay within your budget limits and achieve your financial goals.</p>
+                    </div>
+                </div>
+                <div class="insight-item warning">
+                    <div class="insight-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="insight-content">
+                        <h4>Spending Alert</h4>
+                        <p>Consider reviewing your spending patterns to identify areas where you can save more.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function refreshAIInsights() {
+            loadAIInsights();
+        }
+
+        // Real-time updates
+        function startRealTimeUpdates() {
+            // Update dashboard every 30 seconds
+            updateInterval = setInterval(async () => {
+                await loadWalletBalance();
+                await loadTransactionSummary();
+                await loadRecentTransactions();
+            }, 30000);
+        }
+
+        // Quick transaction form
+        document.getElementById('quickTransactionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateQuickTransactionForm()) {
+                return;
+            }
+            
+            const formData = {
+                amount: parseFloat(document.getElementById('quickAmount').value),
+                type: document.getElementById('quickType').value,
+                category: document.getElementById('quickCategory').value,
+                date: new Date().toISOString().split('T')[0], // Today's date
+                description: document.getElementById('quickDescription').value.trim()
+            };
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (result.success) {
+                    showSuccess('Transaction added successfully');
+                    closeQuickTransactionModal();
+                    await loadDashboardData();
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Transaction creation failed');
+            }
+        });
+
+        function validateQuickTransactionForm() {
+            const type = document.getElementById('quickType').value;
+            const amount = document.getElementById('quickAmount').value;
+            const category = document.getElementById('quickCategory').value;
+            
+            if (!type || !amount || !category) {
+                showError('Please fill in all required fields');
+                return false;
+            }
+            
+            if (parseFloat(amount) <= 0) {
+                showError('Amount must be greater than 0');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function showAddTransactionModal() {
+            showModal('quickTransactionModal');
+        }
+
+        function closeQuickTransactionModal() {
+            closeModal('quickTransactionModal');
+            document.getElementById('quickTransactionForm').reset();
+        }
+
+        function formatNumber(num) {
+            return parseFloat(num || 0).toFixed(2);
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Add mobile menu button if needed
+        if (window.innerWidth <= 768) {
+            const menuButton = document.createElement('button');
+            menuButton.className = 'btn btn-primary mobile-menu-btn';
+            menuButton.innerHTML = '<i class="fas fa-bars"></i>';
+            menuButton.onclick = toggleSidebar;
+            document.querySelector('.top-bar').insertBefore(menuButton, document.querySelector('.user-info'));
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        });
+    </script>
+
+    <style>
+        .dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .budget-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .budget-item:last-child {
+            border-bottom: none;
+        }
+        
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .budget-name {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .budget-amount {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .budget-details {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .transaction-info {
+            flex: 1;
+        }
+        
+        .transaction-category {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        
+        .transaction-description {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .transaction-amount.income {
+            color: #2ecc71;
+        }
+        
+        .transaction-amount.expense {
+            color: #e74c3c;
+        }
+        
+        .ai-insights {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .ai-insights .card-header {
+            border-bottom-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .ai-insights .card-title {
+            color: white;
+        }
+        
+        .insight-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .insight-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .insight-content h4 {
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .insight-content p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+        
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .stat-change.positive {
+            color: #2ecc71;
+        }
+        
+        .stat-change.negative {
+            color: #e74c3c;
+        }
+        
+        .text-muted {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                flex-direction: column;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</body>
+</html>

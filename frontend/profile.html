@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - AI Budgeting System | Faulu Microfinance Bank</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-piggy-bank"></i>
+                    <h1>AI Budgeting</h1>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="budgets.html" class="nav-item">
+                    <i class="fas fa-calculator"></i> Budgets
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+                <a href="ai-advisor.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Advisor
+                </a>
+                <a href="profile.html" class="nav-item active">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">
+                        <span id="avatarInitial">U</span>
+                    </div>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div id="userEmail">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <!-- Profile Content -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Profile Settings</h2>
+                </div>
+                
+                <!-- Profile Information -->
+                <div class="profile-section">
+                    <h3>Personal Information</h3>
+                    <form id="profileForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="full_name">
+                                    <i class="fas fa-user"></i> Full Name
+                                </label>
+                                <input type="text" id="full_name" name="full_name" required>
+                                <span class="error-message" id="full_name_error"></span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">
+                                    <i class="fas fa-envelope"></i> Email Address
+                                </label>
+                                <input type="email" id="email" name="email" required>
+                                <span class="error-message" id="email_error"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">
+                                <i class="fas fa-phone"></i> Phone Number
+                            </label>
+                            <input type="tel" id="phone" name="phone" placeholder="+254 XXX XXX XXX">
+                            <span class="error-message" id="phone_error"></span>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Account Statistics -->
+                <div class="profile-section">
+                    <h3>Account Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div class="stat-value" id="memberSince">-</div>
+                            <div class="stat-label">Member Since</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </div>
+                            <div class="stat-value" id="lastLogin">-</div>
+                            <div class="stat-label">Last Login</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                            <div class="stat-value" id="totalBudgets">-</div>
+                            <div class="stat-label">Total Budgets</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <div class="stat-value" id="totalTransactions">-</div>
+                            <div class="stat-label">Total Transactions</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Change Password -->
+                <div class="profile-section">
+                    <h3>Change Password</h3>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label for="current_password">
+                                <i class="fas fa-lock"></i> Current Password
+                            </label>
+                            <input type="password" id="current_password" name="current_password" required>
+                            <span class="error-message" id="current_password_error"></span>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="new_password">
+                                    <i class="fas fa-lock"></i> New Password
+                                </label>
+                                <input type="password" id="new_password" name="new_password" required>
+                                <div class="password-strength" id="newPasswordStrength"></div>
+                                <span class="error-message" id="new_password_error"></span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirm_new_password">
+                                    <i class="fas fa-lock"></i> Confirm New Password
+                                </label>
+                                <input type="password" id="confirm_new_password" name="confirm_new_password" required>
+                                <span class="error-message" id="confirm_new_password_error"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Updating...</p>
+    </div>
+
+    <script src="../assets/js/auth-new.js"></script>
+    <script>
+        // Profile specific functionality
+        let userData = null;
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is authenticated
+            try {
+                const response = await fetch('../backend/api/auth.php?action=check');
+                const result = await response.json();
+                
+                if (!result.success || !result.authenticated) {
+                    // User not authenticated, redirect to login
+                    window.location.href = 'login.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            await loadUserProfile();
+            await loadAccountStatistics();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const response = await fetch('../backend/api/user.php?action=profile');
+                const result = await response.json();
+                
+                if (result.success) {
+                    userData = result.user;
+                    populateProfileForm(userData);
+                    updateUserDisplay(userData);
+                } else {
+                    if (result.message === 'Not authenticated') {
+                        window.location.href = 'login.html';
+                    } else {
+                        showError(result.message);
+                    }
+                }
+            } catch (error) {
+                showError('Failed to load profile data');
+            }
+        }
+
+        function populateProfileForm(user) {
+            document.getElementById('full_name').value = user.full_name || '';
+            document.getElementById('email').value = user.email || '';
+            document.getElementById('phone').value = user.phone || '';
+        }
+
+        function updateUserDisplay(user) {
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userEmail').textContent = user.email;
+            
+            // Set avatar initial
+            const initial = user.full_name.charAt(0).toUpperCase();
+            document.getElementById('avatarInitial').textContent = initial;
+            
+            // Format dates
+            if (user.created_at) {
+                const createdDate = new Date(user.created_at);
+                document.getElementById('memberSince').textContent = createdDate.toLocaleDateString();
+            }
+            
+            if (user.last_login) {
+                const loginDate = new Date(user.last_login);
+                document.getElementById('lastLogin').textContent = loginDate.toLocaleDateString();
+            }
+        }
+
+        async function loadAccountStatistics() {
+            // This would typically fetch from API
+            // For now, we'll show placeholder data
+            document.getElementById('totalBudgets').textContent = '0';
+            document.getElementById('totalTransactions').textContent = '0';
+        }
+
+        // Profile form submission
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateProfileForm()) {
+                return;
+            }
+            
+            const formData = {
+                full_name: document.getElementById('full_name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim()
+            };
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('../backend/api/user.php?action=update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (result.success) {
+                    showSuccess('Profile updated successfully');
+                    // Reload user data to update display
+                    await loadUserProfile();
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Profile update failed. Please try again.');
+            }
+        });
+
+        function validateProfileForm() {
+            let isValid = true;
+            clearErrors();
+            
+            // Full name validation
+            const fullName = document.getElementById('full_name').value.trim();
+            if (fullName.length < 3) {
+                showError('full_name_error', 'Full name must be at least 3 characters');
+                isValid = false;
+            }
+            
+            // Email validation
+            const email = document.getElementById('email').value.trim();
+            if (!validateEmail(email)) {
+                showError('email_error', 'Please enter a valid email address');
+                isValid = false;
+            }
+            
+            // Phone validation (optional)
+            const phone = document.getElementById('phone').value.trim();
+            if (phone && !validatePhoneField('phone')) {
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Password form submission
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validatePasswordForm()) {
+                return;
+            }
+            
+            const formData = {
+                current_password: document.getElementById('current_password').value,
+                new_password: document.getElementById('new_password').value,
+                confirm_password: document.getElementById('confirm_new_password').value
+            };
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('../backend/api/user.php?action=change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (result.success) {
+                    showSuccess('Password changed successfully');
+                    // Clear password form
+                    document.getElementById('passwordForm').reset();
+                    document.getElementById('newPasswordStrength').innerHTML = '';
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Password change failed. Please try again.');
+            }
+        });
+
+        function validatePasswordForm() {
+            let isValid = true;
+            clearErrors();
+            
+            // Current password validation
+            const currentPassword = document.getElementById('current_password').value;
+            if (currentPassword.length < 1) {
+                showError('current_password_error', 'Please enter your current password');
+                isValid = false;
+            }
+            
+            // New password validation
+            const newPassword = document.getElementById('new_password').value;
+            if (!validatePasswordStrength(newPassword)) {
+                showError('new_password_error', 'New password must be at least 8 characters with uppercase, lowercase, and numbers');
+                isValid = false;
+            }
+            
+            // Confirm password validation
+            const confirmPassword = document.getElementById('confirm_new_password').value;
+            if (newPassword !== confirmPassword) {
+                showError('confirm_new_password_error', 'New passwords do not match');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Password strength checker for new password
+        document.getElementById('new_password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const strengthDiv = document.getElementById('newPasswordStrength');
+            
+            if (password.length === 0) {
+                strengthDiv.innerHTML = '';
+                return;
+            }
+            
+            let strength = 0;
+            let feedback = [];
+            
+            if (password.length >= 8) strength++;
+            else feedback.push('8+ characters');
+            
+            if (/[a-z]/.test(password)) strength++;
+            else feedback.push('lowercase letter');
+            
+            if (/[A-Z]/.test(password)) strength++;
+            else feedback.push('uppercase letter');
+            
+            if (/[0-9]/.test(password)) strength++;
+            else feedback.push('number');
+            
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            else feedback.push('special character');
+            
+            const strengthText = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'][strength];
+            const strengthClass = ['very-weak', 'weak', 'fair', 'good', 'strong', 'very-strong'][strength];
+            
+            strengthDiv.innerHTML = `
+                <div class="strength-bar">
+                    <div class="strength-fill ${strengthClass}" style="width: ${(strength / 5) * 100}%"></div>
+                </div>
+                <span class="strength-text ${strengthClass}">${strengthText}</span>
+                ${feedback.length > 0 ? `<small>Missing: ${feedback.join(', ')}</small>` : ''}
+            `;
+        });
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Add mobile menu button if needed
+        if (window.innerWidth <= 768) {
+            const menuButton = document.createElement('button');
+            menuButton.className = 'btn btn-primary mobile-menu-btn';
+            menuButton.innerHTML = '<i class="fas fa-bars"></i>';
+            menuButton.onclick = toggleSidebar;
+            document.querySelector('.top-bar').insertBefore(menuButton, document.querySelector('.user-info'));
+        }
+    </script>
+
+    <style>
+        .profile-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .profile-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .profile-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-actions {
+            margin-top: 25px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+                margin-right: auto;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

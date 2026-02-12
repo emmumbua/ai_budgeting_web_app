@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - AI Budgeting System | Faulu Microfinance Bank</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-piggy-bank"></i>
+                    <h1>AI Budgeting</h1>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="budgets.html" class="nav-item">
+                    <i class="fas fa-calculator"></i> Budgets
+                </a>
+                <a href="transactions.html" class="nav-item active">
+                    <i class="fas fa-exchange-alt"></i> Transactions
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+                <a href="ai-advisor.html" class="nav-item">
+                    <i class="fas fa-robot"></i> AI Advisor
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">
+                        <span id="avatarInitial">U</span>
+                    </div>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div id="userEmail">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="showAddTransactionModal()">
+                    <i class="fas fa-plus"></i> Add Transaction
+                </button>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <!-- Wallet Balance Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Wallet Balance</h2>
+                    <div class="wallet-info">
+                        <small id="lastUpdated">Last updated: Never</small>
+                    </div>
+                </div>
+                <div class="wallet-balance">
+                    <div class="balance-amount" id="walletBalance">KES 0.00</div>
+                    <div class="balance-change" id="balanceChange">
+                        <i class="fas fa-arrow-up"></i> +KES 0.00 today
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Content -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Transactions</h2>
+                    <div class="card-actions">
+                        <div class="filter-controls">
+                            <select id="filterType" onchange="filterTransactions()">
+                                <option value="">All Types</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                            <select id="filterCategory" onchange="filterTransactions()">
+                                <option value="">All Categories</option>
+                            </select>
+                            <input type="date" id="filterDateFrom" onchange="filterTransactions()">
+                            <input type="date" id="filterDateTo" onchange="filterTransactions()">
+                        </div>
+                        <button class="btn btn-secondary" onclick="refreshTransactions()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Transactions Table -->
+                <div class="table-container">
+                    <table class="table" id="transactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Budget</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <!-- Transactions will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-exchange-alt"></i>
+                    <h3>No Transactions Yet</h3>
+                    <p>Start tracking your income and expenses by adding your first transaction.</p>
+                    <button class="btn btn-primary" onclick="showAddTransactionModal()">
+                        <i class="fas fa-plus"></i> Add Your First Transaction
+                    </button>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <!-- Pagination will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Transaction Modal -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exchange-alt"></i>
+                <h3 id="modalTitle">Add Transaction</h3>
+            </div>
+            <div class="modal-body">
+                <form id="transactionForm">
+                    <input type="hidden" id="transactionId" value="">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transactionType">
+                                <i class="fas fa-tag"></i> Type
+                            </label>
+                            <select id="transactionType" name="transactionType" required onchange="updateTransactionType()">
+                                <option value="">Select Type</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                            <span class="error-message" id="transactionType_error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionAmount">
+                                <i class="fas fa-money-bill"></i> Amount (KES)
+                            </label>
+                            <input type="number" id="transactionAmount" name="transactionAmount" 
+                                   step="0.01" min="0" required>
+                            <span class="error-message" id="transactionAmount_error"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transactionCategory">
+                                <i class="fas fa-list"></i> Category
+                            </label>
+                            <select id="transactionCategory" name="transactionCategory" required>
+                                <option value="">Select Category</option>
+                            </select>
+                            <span class="error-message" id="transactionCategory_error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionBudget">
+                                <i class="fas fa-calculator"></i> Budget (Optional)
+                            </label>
+                            <select id="transactionBudget" name="transactionBudget">
+                                <option value="">No Budget</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transactionDate">
+                                <i class="fas fa-calendar"></i> Date
+                            </label>
+                            <input type="date" id="transactionDate" name="transactionDate" required>
+                            <span class="error-message" id="transactionDate_error"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionDescription">
+                                <i class="fas fa-comment"></i> Description
+                            </label>
+                            <input type="text" id="transactionDescription" name="transactionDescription" 
+                                   placeholder="Enter description">
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> <span id="submitButtonText">Add Transaction</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeTransactionModal()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <script src="../assets/js/auth-new.js"></script>
+    <script>
+        // Transaction management functionality
+        let transactions = [];
+        let categories = [];
+        let budgets = [];
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentEditingTransaction = null;
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is authenticated
+            try {
+                const response = await fetch('../backend/api/auth.php?action=check');
+                const result = await response.json();
+                
+                if (!result.success || !result.authenticated) {
+                    // User not authenticated, redirect to login
+                    window.location.href = 'login.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            await loadUserDisplay();
+            await loadWalletBalance();
+            await loadCategories();
+            await loadBudgets();
+            await loadTransactions();
+            
+            // Set today's date as default
+            document.getElementById('transactionDate').valueAsDate = new Date();
+        });
+
+        async function loadUserDisplay() {
+            try {
+                const response = await fetch('../backend/api/user.php?action=profile');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('userName').textContent = user.full_name;
+                    document.getElementById('userEmail').textContent = user.email;
+                    document.getElementById('avatarInitial').textContent = user.full_name.charAt(0).toUpperCase();
+                }
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+            }
+        }
+
+        async function loadWalletBalance() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=wallet');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const wallet = result.wallet;
+                    document.getElementById('walletBalance').textContent = `KES ${formatNumber(wallet.balance)}`;
+                    
+                    if (wallet.last_updated) {
+                        const updatedDate = new Date(wallet.last_updated);
+                        document.getElementById('lastUpdated').textContent = 
+                            `Last updated: ${updatedDate.toLocaleString()}`;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load wallet balance:', error);
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=categories');
+                const result = await response.json();
+                
+                if (result.success) {
+                    categories = result.categories;
+                    populateCategorySelects();
+                }
+            } catch (error) {
+                console.error('Failed to load categories:', error);
+            }
+        }
+
+        async function loadBudgets() {
+            try {
+                const response = await fetch('../backend/api/budget.php?action=active');
+                const result = await response.json();
+                
+                if (result.success) {
+                    budgets = result.budgets;
+                    populateBudgetSelect();
+                }
+            } catch (error) {
+                console.error('Failed to load budgets:', error);
+            }
+        }
+
+        function populateCategorySelects() {
+            const categorySelect = document.getElementById('transactionCategory');
+            const filterCategory = document.getElementById('filterCategory');
+            
+            // Clear existing options
+            categorySelect.innerHTML = '<option value="">Select Category</option>';
+            filterCategory.innerHTML = '<option value="">All Categories</option>';
+            
+            // Add categories
+            categories.forEach(category => {
+                categorySelect.innerHTML += `<option value="${category}">${category}</option>`;
+                filterCategory.innerHTML += `<option value="${category}">${category}</option>`;
+            });
+        }
+
+        function populateBudgetSelect() {
+            const budgetSelect = document.getElementById('transactionBudget');
+            
+            // Clear existing options
+            budgetSelect.innerHTML = '<option value="">No Budget</option>';
+            
+            // Add budgets
+            budgets.forEach(budget => {
+                budgetSelect.innerHTML += `<option value="${budget.id}">${budget.name}</option>`;
+            });
+        }
+
+        async function loadTransactions(page = 1) {
+            showLoading();
+            
+            try {
+                const filters = getFilters();
+                const offset = (page - 1) * 20;
+                
+                let url = `../backend/api/transaction.php?action=list&limit=20&offset=${offset}`;
+                
+                if (filters.type) url += `&type=${filters.type}`;
+                if (filters.category) url += `&category=${filters.category}`;
+                if (filters.date_from) url += `&date_from=${filters.date_from}`;
+                if (filters.date_to) url += `&date_to=${filters.date_to}`;
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.success) {
+                    transactions = result.transactions;
+                    displayTransactions(transactions);
+                    currentPage = page;
+                    // Note: Total count would need to be implemented in backend for proper pagination
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                showError('Failed to load transactions');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function getFilters() {
+            return {
+                type: document.getElementById('filterType').value,
+                category: document.getElementById('filterCategory').value,
+                date_from: document.getElementById('filterDateFrom').value,
+                date_to: document.getElementById('filterDateTo').value
+            };
+        }
+
+        function displayTransactions(transactions) {
+            const tbody = document.getElementById('transactionsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (transactions.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = transactions.map(transaction => {
+                const typeClass = transaction.type === 'income' ? 'income' : 'expense';
+                const typeIcon = transaction.type === 'income' ? 'arrow-up' : 'arrow-down';
+                const amountPrefix = transaction.type === 'income' ? '+' : '-';
+                
+                return `
+                    <tr>
+                        <td>${formatDate(transaction.date)}</td>
+                        <td>
+                            <span class="transaction-type ${typeClass}">
+                                <i class="fas fa-${typeIcon}"></i> ${transaction.type}
+                            </span>
+                        </td>
+                        <td>${transaction.category}</td>
+                        <td>${transaction.description || '-'}</td>
+                        <td class="transaction-amount ${typeClass}">
+                            ${amountPrefix} KES ${formatNumber(transaction.amount)}
+                        </td>
+                        <td>${transaction.budget_name || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-sm btn-secondary" onclick="editTransaction(${transaction.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteTransaction(${transaction.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showAddTransactionModal() {
+            currentEditingTransaction = null;
+            document.getElementById('modalTitle').textContent = 'Add Transaction';
+            document.getElementById('submitButtonText').textContent = 'Add Transaction';
+            document.getElementById('transactionForm').reset();
+            document.getElementById('transactionId').value = '';
+            
+            // Set today's date as default
+            document.getElementById('transactionDate').valueAsDate = new Date();
+            
+            showModal('transactionModal');
+        }
+
+        async function editTransaction(transactionId) {
+            showLoading();
+            
+            try {
+                const response = await fetch(`../backend/api/transaction.php?action=details&transaction_id=${transactionId}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentEditingTransaction = result.transaction;
+                    populateTransactionForm(currentEditingTransaction);
+                    showModal('transactionModal');
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                showError('Failed to load transaction details');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function populateTransactionForm(transaction) {
+            document.getElementById('modalTitle').textContent = 'Edit Transaction';
+            document.getElementById('submitButtonText').textContent = 'Update Transaction';
+            document.getElementById('transactionId').value = transaction.id;
+            document.getElementById('transactionType').value = transaction.type;
+            document.getElementById('transactionAmount').value = transaction.amount;
+            document.getElementById('transactionCategory').value = transaction.category;
+            document.getElementById('transactionBudget').value = transaction.budget_id || '';
+            document.getElementById('transactionDate').value = transaction.date;
+            document.getElementById('transactionDescription').value = transaction.description || '';
+            
+            updateTransactionType();
+        }
+
+        function updateTransactionType() {
+            const type = document.getElementById('transactionType').value;
+            const amountInput = document.getElementById('transactionAmount');
+            
+            if (type === 'expense') {
+                amountInput.style.borderColor = '#e74c3c';
+            } else if (type === 'income') {
+                amountInput.style.borderColor = '#2ecc71';
+            } else {
+                amountInput.style.borderColor = '#ecf0f1';
+            }
+        }
+
+        // Transaction form submission
+        document.getElementById('transactionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateTransactionForm()) {
+                return;
+            }
+            
+            const formData = {
+                transaction_id: document.getElementById('transactionId').value,
+                amount: parseFloat(document.getElementById('transactionAmount').value),
+                type: document.getElementById('transactionType').value,
+                category: document.getElementById('transactionCategory').value,
+                date: document.getElementById('transactionDate').value,
+                description: document.getElementById('transactionDescription').value.trim(),
+                budget_id: document.getElementById('transactionBudget').value || null
+            };
+            
+            showLoading();
+            
+            try {
+                const action = formData.transaction_id ? 'update' : 'create';
+                const response = await fetch(`../backend/api/transaction.php?action=${action}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (result.success) {
+                    showSuccess(`Transaction ${action === 'update' ? 'updated' : 'added'} successfully`);
+                    closeTransactionModal();
+                    await loadTransactions();
+                    await loadWalletBalance();
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                hideLoading();
+                showError(`Transaction ${action === 'update' ? 'update' : 'creation'} failed`);
+            }
+        });
+
+        function validateTransactionForm() {
+            let isValid = true;
+            clearErrors();
+            
+            // Type validation
+            const type = document.getElementById('transactionType').value;
+            if (!type) {
+                showError('transactionType_error', 'Please select a transaction type');
+                isValid = false;
+            }
+            
+            // Amount validation
+            const amount = document.getElementById('transactionAmount').value;
+            if (!amount || parseFloat(amount) <= 0) {
+                showError('transactionAmount_error', 'Amount must be greater than 0');
+                isValid = false;
+            }
+            
+            // Category validation
+            const category = document.getElementById('transactionCategory').value;
+            if (!category) {
+                showError('transactionCategory_error', 'Please select a category');
+                isValid = false;
+            }
+            
+            // Date validation
+            const date = document.getElementById('transactionDate').value;
+            if (!date) {
+                showError('transactionDate_error', 'Please select a date');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        async function deleteTransaction(transactionId) {
+            if (!confirm('Are you sure you want to delete this transaction? This action cannot be undone.')) {
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('../backend/api/transaction.php?action=delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ transaction_id: transactionId })
+                });
+                
+                const result = await response.json();
+                
+                hideLoading();
+                
+                if (result.success) {
+                    showSuccess('Transaction deleted successfully');
+                    await loadTransactions();
+                    await loadWalletBalance();
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                hideLoading();
+                showError('Transaction deletion failed');
+            }
+        }
+
+        function filterTransactions() {
+            loadTransactions(1);
+        }
+
+        async function refreshTransactions() {
+            await loadTransactions(currentPage);
+            await loadWalletBalance();
+        }
+
+        function closeTransactionModal() {
+            closeModal('transactionModal');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function formatNumber(num) {
+            return parseFloat(num || 0).toFixed(2);
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Add mobile menu button if needed
+        if (window.innerWidth <= 768) {
+            const menuButton = document.createElement('button');
+            menuButton.className = 'btn btn-primary mobile-menu-btn';
+            menuButton.innerHTML = '<i class="fas fa-bars"></i>';
+            menuButton.onclick = toggleSidebar;
+            document.querySelector('.top-bar').insertBefore(menuButton, document.querySelector('.user-info'));
+        }
+    </script>
+
+    <style>
+        .wallet-balance {
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .balance-change {
+            color: #2ecc71;
+            font-size: 1.1rem;
+        }
+        
+        .balance-change.negative {
+            color: #e74c3c;
+        }
+        
+        .wallet-info {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-controls select,
+        .filter-controls input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .transaction-type {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .transaction-type.income {
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+        
+        .transaction-type.expense {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        .transaction-amount {
+            font-weight: 600;
+        }
+        
+        .transaction-amount.income {
+            color: #2ecc71;
+        }
+        
+        .transaction-amount.expense {
+            color: #e74c3c;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #34495e;
+            position: sticky;
+            top: 0;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .pagination button:hover {
+            background: #f8f9fa;
+        }
+        
+        .pagination button.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-controls {
+                flex-direction: column;
+            }
+            
+            .filter-controls select,
+            .filter-controls input {
+                width: 100%;
+            }
+            
+            .table-container {
+                font-size: 0.8rem;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</body>
+</html>
